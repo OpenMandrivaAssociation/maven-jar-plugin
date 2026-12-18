@@ -18,6 +18,9 @@ BuildRequires:	java-current-devel
 # conflicts with maven-components on the same index file.
 BuildRequires:	maven-plugin-tools
 BuildRequires:	mvn(org.apache.maven.plugins:maven-plugin-plugin)
+# The descriptor goal still loads XMLWriter from the old plexus-utils package.
+BuildRequires:	mvn(org.codehaus.plexus:plexus-xml)
+BuildRequires:	plexus-xml
 BuildRequires:	mvn(org.apache.maven.shared:file-management)
 BuildRequires:	maven-file-management >= 1:3.2.0
 Requires:	maven-file-management >= 1:3.2.0
@@ -107,6 +110,13 @@ add(plugin, "groupId", "org.apache.maven.plugins")
 add(plugin, "artifactId", "maven-plugin-plugin")
 # The lifecycle binding asks for 3.15.1. The packaged plugin is 3.16.0.
 add(plugin, "version", "3.16.0")
+# plexus-utils 4 no longer contains XMLWriter. The descriptor writer
+# still needs that class, and the 3.5.1 request is only a stub.
+pdeps = ET.SubElement(plugin, tag("dependencies"))
+pdep = ET.SubElement(pdeps, tag("dependency"))
+add(pdep, "groupId", "org.codehaus.plexus")
+add(pdep, "artifactId", "plexus-xml")
+add(pdep, "version", "4.0.0")
 ET.ElementTree(root).write("pom.xml", encoding="utf-8", xml_declaration=True)
 PY
 # Sisu loads @Named classes from this index. The indexer plugin is not packaged.
